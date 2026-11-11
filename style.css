@@ -1,233 +1,140 @@
 :root {
-    --bg-main: #0f172a;
-    --bg-tile: #1e293b;
-    --bg-tile-hover: #26354d;
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --accent: #38bdf8;
-    --border: #334155;
-    --radius: 12px;
-}
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+    --primary-color: #2563eb;
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --text-color: #1e293b;
+    --border-color: #e2e8f0;
 }
 
 body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-main);
-    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
     line-height: 1.6;
-    padding-bottom: 60px;
 }
 
 .container {
-    max-width: 900px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 20px;
 }
 
-/* Шапка */
-.header {
-    padding: 45px 0 35px;
+.site-header {
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    padding: 40px 0;
     text-align: center;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 35px;
 }
 
-.badge {
-    display: inline-block;
-    background: rgba(56, 189, 248, 0.12);
-    color: var(--accent);
-    padding: 5px 14px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 14px;
-    border: 1px solid rgba(56, 189, 248, 0.3);
+.site-header h1 {
+    margin: 0 0 10px;
+    color: var(--primary-color);
 }
 
-.header h1 {
-    font-size: 2.2rem;
-    margin-bottom: 10px;
-}
-
-.subtitle {
-    color: var(--text-secondary);
-    font-size: 1.05rem;
-}
-
-/* Сетка плиток */
-.tiles-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-/* Отдельная плитка */
-.tile {
-    background: var(--bg-tile);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.tile:hover {
-    border-color: var(--accent);
-}
-
-.tile.active {
-    border-color: var(--accent);
-    background: #1a2436;
-}
-
-/* Верхняя кликабельная часть плитки */
-.tile-header {
-    padding: 22px 26px;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    user-select: none;
-    transition: background-color 0.2s ease;
-}
-
-.tile-header:hover {
-    background: var(--bg-tile-hover);
-}
-
-.tile-title-group {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.tile-number {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--accent);
-    background: rgba(56, 189, 248, 0.12);
-    padding: 6px 12px;
+.search-box input {
+    width: 100%;
+    max-width: 500px;
+    padding: 12px 20px;
+    font-size: 1rem;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
+    outline: none;
+}
+
+.main-content {
+    display: flex;
+    gap: 30px;
+    margin-top: 40px;
+    margin-bottom: 40px;
+}
+
+.sidebar {
+    width: 250px;
     flex-shrink: 0;
 }
 
-.tile-title {
-    font-size: 1.2rem;
-    font-weight: 600;
+.tags-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
 }
 
-/* Индикатор раскрытия (+ / -) */
-.tile-indicator {
-    font-size: 1.5rem;
-    color: var(--accent);
-    font-weight: 400;
-    line-height: 1;
-    transition: transform 0.25s ease;
+.tag {
+    cursor: pointer;
+    color: var(--primary-color);
+    background: #e0e7ff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: background 0.2s;
 }
 
-.tile.active .tile-indicator {
-    transform: rotate(45deg);
+.tag:hover {
+    background: #c7d2fe;
 }
 
-/* Скрытая часть плитки с полезной информацией */
-.tile-content {
-    display: none;
-    padding: 0 26px 26px;
-    border-top: 1px solid var(--border);
-    margin-top: 4px;
-    padding-top: 20px;
+.content-area {
+    flex-grow: 1;
 }
 
-.tile.active .tile-content {
-    display: block;
+.articles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
 }
 
-.guide-intro {
-    color: var(--text-primary);
-    margin-bottom: 18px;
-    font-size: 1rem;
+.article-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
-.guide-subtitle {
-    color: var(--accent);
-    font-size: 1rem;
-    margin-bottom: 10px;
-    font-weight: 600;
+.article-card h2 {
+    font-size: 1.25rem;
+    margin-top: 0;
 }
 
-.guide-steps {
-    list-style: none;
-    counter-reset: step;
+.article-card button, .back-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    align-self: flex-start;
+}
+
+.article-card button:hover, .back-btn:hover {
+    opacity: 0.9;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.article-detail {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 40px;
+}
+
+.back-btn {
     margin-bottom: 20px;
 }
 
-.guide-steps li {
-    position: relative;
-    padding-left: 34px;
-    margin-bottom: 10px;
-    color: #cbd5e1;
-}
-
-.guide-steps li::before {
-    counter-increment: step;
-    content: counter(step);
-    position: absolute;
-    left: 0;
-    top: 2px;
-    width: 22px;
-    height: 22px;
-    background: rgba(56, 189, 248, 0.2);
-    color: var(--accent);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 0.8rem;
-}
-
-.code-box {
-    background: #0f172a;
-    padding: 12px 16px;
-    border-radius: 8px;
-    font-family: monospace;
-    color: var(--accent);
-    margin-bottom: 18px;
-    border: 1px solid var(--border);
-    font-size: 0.95rem;
-}
-
-.guide-tip {
-    background: rgba(56, 189, 248, 0.08);
-    border-left: 3px solid var(--accent);
-    padding: 12px 16px;
-    border-radius: 6px;
-    font-size: 0.95rem;
-    color: #e2e8f0;
-}
-
-.footer {
+.site-footer {
     text-align: center;
-    margin-top: 50px;
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-}
-
-@media (max-width: 600px) {
-    .header h1 {
-        font-size: 1.7rem;
-    }
-    .tile-header {
-        padding: 18px;
-    }
-    .tile-title {
-        font-size: 1.05rem;
-    }
+    padding: 20px 0;
+    border-top: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: #64748b;
 }
