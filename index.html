@@ -3,30 +3,170 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Гайд: Алгоритмы поиска в Интернете</title>
+    <title>Алгоритмы поиска в интернете</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <header class="header">
+    <header class="site-header">
         <div class="container">
-            <div class="badge">Справочник</div>
-            <h1>Алгоритмы поиска нужных сайтов</h1>
-            <p class="subtitle">Нажмите на любую тему ниже, чтобы раскрыть подробный разбор работы поисковых систем.</p>
+            <h1>Алгоритмы Поиска</h1>
+            <p>Исследование механизмов индексации, ранжирования и поиска веб-сайтов</p>
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Поиск по статьям...">
+            </div>
         </div>
     </header>
 
-    <main class="container">
-        <!-- Контейнер, куда скрипт добавит плитки -->
-        <div class="tiles-grid" id="tiles-container"></div>
+    <main class="container main-content">
+        <aside class="sidebar">
+            <h3>Теги</h3>
+            <div id="tags-container" class="tags-list"></div>
+        </aside>
+        
+        <section class="content-area">
+            <div id="articles-container" class="articles-grid"></div>
+            <div id="article-detail" class="article-detail hidden"></div>
+        </section>
     </main>
 
-    <footer class="footer">
+    <footer class="site-footer">
         <div class="container">
-            <p>Образовательный гайд по алгоритмам поисковых систем</p>
+            <p>&copy; 2026 Исследование алгоритмов интернета</p>
         </div>
     </footer>
 
-    <script src="script.js"></script>
+    <script type="module">
+        import { marked } from 'https://cdn.jsdelivr.net/npm/marked/lib/marked.esm.js';
+        import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify/dist/purify.es.mjs';
+
+        let CONFIG = {};
+
+        async function init() {
+            const configRes = await fetch('script.json');
+            CONFIG = await configRes.json();
+            
+            loadTags();
+            loadArticles();
+
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                loadArticles({ q: e.target.value });
+            });
+        }
+
+        async function api(path, options = {}) {
+            const url = new URL(CONFIG.apiUrl + path);
+            if (options.query) {
+                for (const [k, v] of Object.entries(options.query)) {
+                    if (v) url.searchParams.set(k, v);
+                }
+            }
+            const res = await fetch(url, {
+                ...options,
+                headers: {
+                    'X-Site-Key': CONFIG.siteKey,
+                    'Content-Type': 'application/json',
+                    ...(options.headers || {})
+                },
+                credentials: 'include'
+            });
+            if (!res.ok) throw new Error('Ошибка сети или API');
+            return res.json();
+        }
+
+        async function loadArticles(params = {}) {
+            const container = document.getElementById('articles-container');
+            const detailContainer = document.getElementById('article-detail');
+            container.classList.remove('hidden');
+            detailContainer.classList.add('hidden');
+            container.innerHTML = '<p>Загрузка статей...</p>';
+
+            try {
+                const data = await api('/articles', { query: params });
+                container.innerHTML = '';
+                
+                if (data.items.length === 0) {
+                    container.innerHTML = '<p>Статьи не найдены.</p>';
+                    return;
+                }
+
+                data.items.forEach(article => {
+                    const card = document.createElement('article');
+                    card.className = 'article-card';
+                    
+                    const title = document.createElement('h2');
+                    title.textContent = article.title;
+                    
+                    const desc = document.createElement('p');
+                    desc.textContent = article.description || '';
+                    
+                    const btn = document.createElement('button');
+                    btn.textContent = 'Читать далее';
+                    btn.onclick = () => openArticle(article.slug);
+
+                    card.append(title, desc, btn);
+                    container.append(card);
+                });
+            } catch (err) {
+                container.innerHTML = '<p>Не удалось загрузить список статей.</p>';
+            }
+        }
+
+        async function openArticle(slug) {
+            const container = document.getElementById('articles-container');
+            const detailContainer = document.getElementById('article-detail');
+            container.classList.add('hidden');
+            detailContainer.classList.remove('hidden');
+            detailContainer.innerHTML = '<p>Загрузка статьи...</p>';
+
+            try {
+                const article = await api(`/articles-by-slug/${slug}`);
+                
+                // Регистрация просмотра (по документации)
+                fetch(`${CONFIG.apiUrl}/articles/${article.id}/views`, {
+                    method: 'POST',
+                    headers: { 'X-Site-Key': CONFIG.siteKey },
+                    credentials: 'include'
+                }).catch(() => {});
+
+                detailContainer.innerHTML = '';
+                
+                const backBtn = document.createElement('button');
+                backBtn.textContent = '← Назад к списку';
+                backBtn.className = 'back-btn';
+                backBtn.onclick = () => loadArticles();
+
+                const title = document.createElement('h1');
+                title.textContent = article.title;
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'markdown-body';
+                contentDiv.innerHTML = DOMPurify.sanitize(marked.parse(article.content));
+
+                detailContainer.append(backBtn, title, contentDiv);
+            } catch (err) {
+                detailContainer.innerHTML = '<p>Ошибка загрузки статьи.</p>';
+            }
+        }
+
+        async function loadTags() {
+            try {
+                const data = await api('/tags');
+                const tagsContainer = document.getElementById('tags-container');
+                tagsContainer.innerHTML = '';
+                
+                data.items.forEach(tag => {
+                    const tagEl = document.createElement('span');
+                    tagEl.className = 'tag';
+                    tagEl.textContent = `#${tag}`;
+                    tagEl.onclick = () => loadArticles({ tag });
+                    tagsContainer.append(tagEl);
+                });
+            } catch (err) {
+                console.error('Ошибка загрузки тегов');
+            }
+        }
+
+        init();
+    </script>
 </body>
 </html>
